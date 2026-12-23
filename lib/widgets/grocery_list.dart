@@ -20,6 +20,12 @@ class GroceryList extends StatefulWidget {
 
 class _GroceryListState extends State<GroceryList> {
   var _isLoading = true;
+  String? _error="";
+  @override
+  void initState() {
+    super.initState();
+    _loadItems();
+  }
   List<GroceryItem> _groceryItems = [];
   void _loadItems() async {
     final url = Uri.https(
@@ -27,6 +33,11 @@ class _GroceryListState extends State<GroceryList> {
       'shopping-list.json',
     );
     final response = await http.get(url);
+    if(response.statusCode>400) {
+      setState((){
+        _error = "Failed to fetch data. Try again later";
+      });
+    }
     // print(response.body);
     final Map<String, dynamic> listData = json.decode(
       response.body,
@@ -50,7 +61,7 @@ class _GroceryListState extends State<GroceryList> {
     {
       var content = const Center(child: CircularProgressIndicator());
     }
-    
+
     setState(() {
       _groceryItems = _loadedItems;
       _isLoading = false;
@@ -75,11 +86,6 @@ class _GroceryListState extends State<GroceryList> {
     });
   }
 
-  @override
-  void initState(){
-    super.initState();
-    _loadItems();
-  }
 
 
   @override
@@ -107,7 +113,9 @@ class _GroceryListState extends State<GroceryList> {
         ),
       );
     }
-    // TODO: implement build
+    if(_error != null){
+      content = Center(child: Text(_error!));
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text("Your Grocery List"),
