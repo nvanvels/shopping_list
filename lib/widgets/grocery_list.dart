@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shopping_list/data/categories.dart';
@@ -50,7 +52,12 @@ class _GroceryListState extends State<GroceryList> {
     final newItem = await Navigator.of(
       context,
     ).push<GroceryItem>(MaterialPageRoute(builder: (ctx) => const NewItem()));
-    _loadItems();
+    if(newItem == null){
+      return;
+    }
+    setState((){
+      _groceryItems.add(newItem);
+    });
   }
 
   void _removeItem(GroceryItem item) {

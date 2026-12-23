@@ -15,6 +15,7 @@ class NewItem extends StatefulWidget {
   }
 }
 
+
 class _NewItemState extends State<NewItem> {
   final _formKey = GlobalKey<FormState>();
   var _enteredName = '';
@@ -30,6 +31,7 @@ class _NewItemState extends State<NewItem> {
       'grocery-list-47f15-default-rtdb.firebaseio.com',
       'shopping-list.json'
       );
+
      final response = await http.post(
       url,
       headers: {
@@ -42,10 +44,18 @@ class _NewItemState extends State<NewItem> {
     );
     print(response.body);
     print(response.statusCode);
-    if(!context.mounted){
-      return;
-    }
-    Navigator.of(context).pop();
+   //in new_item
+final Map<String, dynamic> resData = json.decode(response.body);
+
+      if(!context.mounted)
+      {
+        return;
+      }
+      Navigator.of(context).pop(GroceryItem(
+        id:resData['name'], 
+        name: _enteredName, 
+        quantity: _enteredQuantity, 
+        category: _selectedCategory));
      // Navigator.of(context).pop(
        // GroceryItem(
          // id: DateTime.now().toString(), 
