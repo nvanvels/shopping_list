@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ffi';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,7 @@ class GroceryList extends StatefulWidget {
 }
 
 class _GroceryListState extends State<GroceryList> {
+  var _isLoading = true;
   List<GroceryItem> _groceryItems = [];
   void _loadItems() async {
     final url = Uri.https(
@@ -42,9 +44,16 @@ class _GroceryListState extends State<GroceryList> {
           category: currentCat,
         ),
       );
+      
     }
+    if (_isLoading)
+    {
+      var content = const Center(child: CircularProgressIndicator());
+    }
+    
     setState(() {
       _groceryItems = _loadedItems;
+      _isLoading = false;
     });
   }
 

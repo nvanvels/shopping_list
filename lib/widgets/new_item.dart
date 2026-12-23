@@ -21,12 +21,13 @@ class _NewItemState extends State<NewItem> {
   var _enteredName = '';
   var _enteredQuantity = 1;
   var _selectedCategory = categories[Categories.vegetables]!;
+  var _isSending = false;
   Future<void> _saveItem() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      print("Name: ${_enteredName}");
-      print("Quantity: ${_enteredQuantity}");
-      print("Category: ${_selectedCategory}");
+      setState(() {
+        _isSending = true;
+      });
       final url = Uri.https(
       'grocery-list-47f15-default-rtdb.firebaseio.com',
       'shopping-list.json'
@@ -148,10 +149,15 @@ final Map<String, dynamic> resData = json.decode(response.body);
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton(onPressed: () {}, child: const Text("Reset")),
+                  TextButton(
+                    onPressed: _isSending ? null: () {
+                       _formKey.currentState!.reset();
+                       }, 
+                       child: const Text("Reset")),
                   ElevatedButton(
-                    onPressed: _saveItem,
-                    child: const Text("Add Item"),
+                    onPressed: _isSending?
+                    null: _saveItem,
+                     child: const Text("Add Item"),
                   ),
                 ],
               ),
